@@ -34,6 +34,13 @@ def _parse_utc(ts: str) -> datetime:
     return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
 
 
+def _jump_to_service(endpoint_id: str) -> None:
+    """Navigate to Service Details before the navigation widget is instantiated."""
+    st.session_state["selected_endpoint_id"] = endpoint_id
+    st.session_state["service_details_selector"] = endpoint_id
+    st.session_state["active_view"] = "Service Details"
+
+
 def render_overview_view(snapshot: DashboardSnapshot, window: str) -> None:
     """Render the primary Overview dashboard."""
     if snapshot.db_missing:
@@ -100,10 +107,12 @@ def render_overview_view(snapshot: DashboardSnapshot, window: str) -> None:
                 label_visibility="collapsed",
             )
         with col_btn:
-            if st.button("View Service Details →", width="stretch"):
-                st.session_state["selected_endpoint_id"] = chosen_id
-                st.session_state["active_view"] = "Service Details"
-                st.rerun()
+            st.button(
+                "View Service Details →",
+                width="stretch",
+                on_click=_jump_to_service,
+                args=(chosen_id,),
+            )
 
     # Response Time Comparison Chart
     render_html(

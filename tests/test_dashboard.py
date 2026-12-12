@@ -281,3 +281,13 @@ def test_streamlit_apptest_navigation_across_all_three_views(
     # Switch to Incident History
     at.radio(key="active_view").set_value("Incident History").run()
     assert not at.exception
+
+    # Jump from Overview to the selected service via the button callback
+    at.radio(key="active_view").set_value("Overview").run()
+    assert not at.exception
+    chosen = at.selectbox(key="overview_service_jump").value
+    jump = next(b for b in at.button if "View Service Details" in b.label)
+    jump.click().run()
+    assert not at.exception
+    assert at.radio(key="active_view").value == "Service Details"
+    assert at.selectbox(key="service_details_selector").value == chosen
