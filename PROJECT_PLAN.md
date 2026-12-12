@@ -712,10 +712,16 @@ See `docs/SECURITY_AUDIT.md` Section 6 (DNS rebinding, snapshot redirects, query
 - Initial database seeded with one real cycle (VelleLog, GitHub API, JSONPlaceholder all UP); inspected for secrets and validated.
 - `docs/DEPLOYMENT.md` written with exact setup, operations, and recovery procedures.
 
-### Not yet completed (authentication blocked)
-- Public GitHub repository `RoXaish/API-Sentinel`, branch pushes, CI run, and monitoring runs.
-- `DISCORD_WEBHOOK_URL` secret and live notification verification.
-- Streamlit Community Cloud app and public URL verification.
-- Production screenshots.
+### Completed deployment (2026-12-12)
+- GitHub CLI authenticated as `RoXaish` (scopes include `repo`, `workflow`). Public repository `RoXaish/API-Sentinel` created; `main` and `data` pushed without history rewrite.
+- CI run 48953838072 succeeded with all 82 tests; coverage artifact uploaded.
+- Monitoring dispatch runs 48953952991 and 48954108608 succeeded. The data branch advanced `33e7994` -> `13aaf92` -> `0043a14` by fast-forward.
+- Published database validated: 3 runs, 9 checks, 3 endpoint states, 0 incidents at 2026-12-12T08:47:40Z.
+- VelleLog monitored successfully on both cycles (HTTP 200; 32.3 s cold start, 215 ms warm); direct `/health` returned 200 in 0.53 s.
+- Public snapshot accessible at `https://raw.githubusercontent.com/RoXaish/API-Sentinel/data/sentinel.db` (HTTP 200, valid SQLite).
 
-**Deployment status: NOT DEPLOYED.** No public URL or workflow result is claimed. See `docs/DEPLOYMENT.md` Section 14 for the exact remaining manual steps.
+### Remaining
+- Discord webhook creation, `DISCORD_WEBHOOK_URL` secret, and live alert verification.
+- Streamlit Community Cloud deployment, public dashboard verification with genuine data, and production screenshots.
+
+**Deployment status: PARTIALLY DEPLOYED.** Monitoring infrastructure is live; dashboard and alerting remain. See `docs/DEPLOYMENT.md` Section 14.
