@@ -1,0 +1,35 @@
+settings:
+  check_interval_minutes: 30
+  retention_days: 90
+  stale_threshold_minutes: 75
+
+endpoints:
+  - id: vellelog-backend
+    name: "VelleLog Backend API (Render)"
+    description: "Primary portfolio backend hosted on Render free tier (cold-start tolerant)"
+    url: "https://vellelog-1.onrender.com/health"
+    method: GET
+    expected_statuses: [200]
+    timeout_seconds: 50
+    failure_threshold: 2
+    enabled: true
+
+  - id: github-api-root
+    name: "GitHub Public API"
+    description: "GitHub REST API root endpoint for baseline availability verification"
+    url: "https://api.github.com/"
+    method: GET
+    expected_statuses: [200]
+    timeout_seconds: 10
+    failure_threshold: 2
+    enabled: true
+
+  - id: jsonplaceholder-post
+    name: "JSONPlaceholder Sample Post"
+    description: "Public REST testing endpoint returning a sample post resource"
+    url: "https://jsonplaceholder.typicode.com/posts/1"
+    method: GET
+    expected_statuses: [200]
+    timeout_seconds: 10
+    failure_threshold: 2
+    enabled: true

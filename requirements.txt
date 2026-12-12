@@ -1,0 +1,5 @@
+PyYAML==6.0.4
+requests==2.34.2
+streamlit==1.68.0
+pandas==2.3.3
+plotly==5.24.1

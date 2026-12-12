@@ -1,0 +1,556 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg-canvas: #09090B;
+  --bg-surface: #111114;
+  --bg-elevated: #18181B;
+  --border-subtle: #27272A;
+  --border-hover: #3F3F46;
+  --text-primary: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --accent-primary: #60A5FA;
+  --status-up: #10B981;
+  --status-up-bg: rgba(16, 185, 129, 0.12);
+  --status-degraded: #F59E0B;
+  --status-degraded-bg: rgba(245, 158, 11, 0.12);
+  --status-down: #EF4444;
+  --status-down-bg: rgba(239, 68, 68, 0.12);
+  --status-unknown: #71717A;
+  --status-unknown-bg: rgba(113, 113, 122, 0.14);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+}
+
+/* Base app shell & typography */
+html, body, [class*="css"] {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text-primary);
+}
+
+.stApp {
+  background-color: var(--bg-canvas);
+}
+
+.main .block-container {
+  max-width: 1280px;
+  padding-top: 1.25rem;
+  padding-bottom: 3rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+/* Minimize default Streamlit chrome */
+#MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"], [data-testid="stStatusWidget"] {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+header[data-testid="stHeader"] {
+  background: transparent !important;
+  height: 0 !important;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Brand Header */
+.sentinel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sentinel-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sentinel-brand-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.sentinel-brand-sub {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.sentinel-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.meta-chip-demo {
+  border-color: rgba(245, 158, 11, 0.45);
+  background-color: var(--status-degraded-bg);
+  color: #FBBF24;
+  font-weight: 500;
+}
+
+.meta-chip a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.meta-chip a:hover {
+  color: var(--text-primary);
+}
+
+/* Global Status Banner */
+.status-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  margin-bottom: 20px;
+}
+
+.status-banner-up {
+  border-color: rgba(16, 185, 129, 0.35);
+  background-color: rgba(16, 185, 129, 0.06);
+}
+
+.status-banner-degraded {
+  border-color: rgba(245, 158, 11, 0.4);
+  background-color: rgba(245, 158, 11, 0.07);
+}
+
+.status-banner-down {
+  border-color: rgba(239, 68, 68, 0.4);
+  background-color: rgba(239, 68, 68, 0.08);
+}
+
+.status-banner-unknown {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-surface);
+}
+
+.banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-up { background-color: var(--status-up); }
+.dot-degraded { background-color: var(--status-degraded); }
+.dot-down { background-color: var(--status-down); }
+.dot-unknown { background-color: var(--status-unknown); }
+
+.banner-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.banner-sub {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* KPI Grid */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  transition: border-color 0.15s ease;
+}
+
+.kpi-card:hover {
+  border-color: var(--border-hover);
+}
+
+.kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+}
+
+.kpi-value {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+
+.kpi-sub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* Section Headers */
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.section-caption {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Status Pills */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pill-up {
+  color: #34D399;
+  background-color: var(--status-up-bg);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.pill-degraded {
+  color: #FBBF24;
+  background-color: var(--status-degraded-bg);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+.pill-down {
+  color: #F87171;
+  background-color: var(--status-down-bg);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+
+.pill-unknown {
+  color: #A1A1AA;
+  background-color: var(--status-unknown-bg);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Service Health Table */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  margin-bottom: 24px;
+}
+
+.sentinel-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 780px;
+  text-align: left;
+}
+
+.sentinel-table th {
+  padding: 11px 14px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sentinel-table td {
+  padding: 12px 14px;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.sentinel-table tr:last-child td {
+  border-bottom: none;
+}
+
+.sentinel-table tr:hover td {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.service-name {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.service-url {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Uptime Strip */
+.uptime-strip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+}
+
+.strip-cell {
+  width: 5px;
+  height: 18px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  transition: transform 0.1s ease;
+}
+
+.strip-cell:hover {
+  transform: scaleY(1.2);
+}
+
+.strip-up { background-color: var(--status-up); }
+.strip-degraded { background-color: var(--status-degraded); }
+.strip-down { background-color: var(--status-down); }
+.strip-missing { background-color: #27272A; }
+
+/* Incident Cards */
+.incident-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 12px;
+}
+
+.incident-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.incident-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.incident-field-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.incident-field-val {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+/* Notification delivery badges */
+.notify-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.notify-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--status-unknown-bg);
+  color: var(--text-secondary);
+}
+
+.notify-sent {
+  color: #34D399;
+  background-color: var(--status-up-bg);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.notify-pending {
+  color: #FBBF24;
+  background-color: var(--status-degraded-bg);
+  border-color: rgba(245, 158, 11, 0.28);
+}
+
+.notify-na {
+  color: var(--text-muted);
+  background-color: transparent;
+}
+
+/* Empty & Error States */
+.state-card {
+  background-color: var(--bg-surface);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 28px 20px;
+  text-align: center;
+  margin: 12px 0 24px;
+}
+
+.state-card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.state-card-body {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.footer-note {
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Native Streamlit widget theming (labels, selects, buttons) */
+[data-testid="stWidgetLabel"] p,
+[data-testid="stWidgetLabel"] label {
+  font-size: 0.72rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary) !important;
+  margin-bottom: 6px !important;
+  padding: 0 !important;
+}
+
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 0.86rem;
+  transition: border-color 0.15s ease;
+}
+
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div:hover {
+  border-color: var(--border-hover) !important;
+}
+
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div:focus-within {
+  border-color: var(--accent-primary) !important;
+}
+
+[data-testid="stButton"] > button {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 0.86rem;
+  font-weight: 500 !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+[data-testid="stButton"] > button:hover {
+  border-color: var(--border-hover) !important;
+  background-color: var(--bg-elevated) !important;
+  color: var(--text-primary) !important;
+}
+
+[data-testid="stButton"] > button:focus:not(:active) {
+  border-color: var(--accent-primary) !important;
+  color: var(--text-primary) !important;
+}
+
+@media (max-width: 640px) {
+  .main .block-container {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+  .kpi-value {
+    font-size: 1.35rem;
+  }
+}
