@@ -549,28 +549,28 @@ All tests run cleanly offline and fast via `pytest` (no live network calls or li
 
 ## 15. Phased Implementation Checklist
 
-- [ ] **Phase 1: Project Scaffolding & Configuration**
+- [x] **Phase 1: Project Scaffolding & Configuration**
   - Initialize `pyproject.toml`, `requirements.txt`, `.gitignore`, and package skeleton under `src/api_sentinel/`.
   - Implement `config.py` and create `config/endpoints.yaml` with VelleLog Render placeholder + reference public endpoints.
   - Add `test_config.py`.
-- [ ] **Phase 2: SQLite Storage & HTTP Checker**
+- [x] **Phase 2: SQLite Storage & HTTP Checker**
   - Implement `db.py` (schema creation, endpoint sync, run tracking, check persistence, retention pruning).
   - Implement `checker.py` (HTTP checks, timing, sanitized errors).
   - Add `test_checker.py`.
-- [ ] **Phase 3: State Machine, Incident Tracking & Discord Notifier**
+- [x] **Phase 3: State Machine, Incident Tracking & Discord Notifier**
   - Implement `state_machine.py` (consecutive failures, incident lifecycle, deduplication flags).
   - Implement `notifier.py` (Discord webhook embeds, non-fatal delivery).
   - Implement `runner.py` (CLI entry point tying config, DB, checks, state, alerts, and pruning together).
   - Add `test_state_machine.py`, `test_notifier.py`, and `test_runner_integration.py`.
-- [ ] **Phase 4: Analytics & Production-Grade Streamlit Dashboard**
+- [x] **Phase 4: Analytics & Production-Grade Streamlit Dashboard**
   - Implement `metrics.py` (24h/7d/30d observed uptime, latency stats, daily heatmap buckets, staleness & gap detection).
   - Add `test_metrics.py`.
   - Configure `.streamlit/config.toml` and build `dashboard/styles.css` + `dashboard/components.py` following the Section 17 UI/UX Design Specification.
   - Implement `dashboard/app.py` (snapshot loader from `data` branch, Overview, Service Details, Incident History, time-range filters, and polished loading/empty/error/stale states).
-- [ ] **Phase 5: GitHub Actions Workflows & Documentation**
+- [x] **Phase 5: GitHub Actions Workflows & Documentation**
   - Create `.github/workflows/ci.yml` (pytest on push/PR) and `.github/workflows/monitor.yml` (30m schedule, concurrency group, `data` branch persistence).
   - Write `README.md` covering architecture, local setup, `data` branch setup, VelleLog endpoint verification step, and documented limitations.
-- [ ] **Phase 6: Verification & Deployment**
+- [x] **Phase 6: Verification & Deployment**
   - Run full `pytest` suite locally; test monitor runner locally against a temporary SQLite DB and inspect UI locally with Streamlit.
   - Push to GitHub, initialize `data` branch, set `DISCORD_WEBHOOK_URL` secret, test `workflow_dispatch`, deploy dashboard on Streamlit Community Cloud, and enable the verified VelleLog health URL.
 
@@ -750,3 +750,31 @@ See `docs/SECURITY_AUDIT.md` Section 6 (DNS rebinding, snapshot redirects, query
 **Deployment status: DEPLOYED. Phase 07 complete.** Next: Phase 08 — final README and LinkedIn publication (await approval).
 
 See `docs/DEPLOYMENT.md` for the full operational guide.
+
+---
+
+## 20. Phase 08 — Final Publication and Completion (2026-12-13)
+
+### Deliverables
+- Final `README.md` with branding, live link, CI badge, architecture diagram, production screenshots, setup, testing, security, and limitations.
+- MIT `LICENSE`.
+- `docs/LINKEDIN_ASSETS.md` — recommended production screenshot order.
+- `docs/LINKEDIN_POST.md` — ready-to-publish announcement (~220 words).
+- `docs/PORTFOLIO.md` — portfolio description, resume bullets, skills, and interview explanation.
+- Repository description, homepage, and topics configured; `v1.0.0` release published.
+- Final verification: full test suite, dashboard accessibility, snapshot integrity, workflow health, link and screenshot paths, visibility, and secret scan.
+
+### Phase status (all complete)
+
+| Phase | Scope | Status |
+| :-- | :-- | :-- |
+| 01 | Project scaffolding and configuration | Complete |
+| 02 | SQLite storage and HTTP checker | Complete |
+| 03 | State machine, incidents, Discord notifier | Complete |
+| 04 | Analytics and Streamlit dashboard | Complete |
+| 05 | GitHub Actions workflows and documentation | Complete |
+| 06 | Verification and deployment | Complete |
+| 07 | Production deployment and verification | Complete |
+| 08 | Final README, portfolio, LinkedIn publication | Complete |
+
+**Project status: COMPLETE — publicly deployed, documented, and portfolio-ready.** Project 52 — Week 01/52 ends here.
