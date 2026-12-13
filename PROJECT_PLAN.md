@@ -712,16 +712,41 @@ See `docs/SECURITY_AUDIT.md` Section 6 (DNS rebinding, snapshot redirects, query
 - Initial database seeded with one real cycle (VelleLog, GitHub API, JSONPlaceholder all UP); inspected for secrets and validated.
 - `docs/DEPLOYMENT.md` written with exact setup, operations, and recovery procedures.
 
-### Completed deployment (2026-12-12)
+### Completed deployment (2026-12-12) and production verification (2026-12-13)
 - GitHub CLI authenticated as `RoXaish` (scopes include `repo`, `workflow`). Public repository `RoXaish/API-Sentinel` created; `main` and `data` pushed without history rewrite.
-- CI run 48953838072 succeeded with all 82 tests; coverage artifact uploaded.
-- Monitoring dispatch runs 48953952991 and 48954108608 succeeded. The data branch advanced `33e7994` -> `13aaf92` -> `0043a14` by fast-forward.
-- Published database validated: 3 runs, 9 checks, 3 endpoint states, 0 incidents at 2026-12-12T08:47:40Z.
-- VelleLog monitored successfully on both cycles (HTTP 200; 32.3 s cold start, 215 ms warm); direct `/health` returned 200 in 0.53 s.
+- CI run 48953838072 succeeded with all 82 tests; coverage artifact uploaded. Follow-up pushes 48954294182 and 48956111089 also passed.
+- Monitoring runs succeeded: dispatches 48953952991, 48954108608, scheduled run 49049241898, and dispatch 49078219893. The data branch advanced `33e7994` -> `13aaf92` -> `0043a14` -> `432465e` -> `448788b` by fast-forward only.
+- Published database validated at 2026-12-13T06:46:18Z: 5 runs, 15 checks, 3 endpoint states, 0 incidents, `integrity_check` ok, 80 KiB.
+- VelleLog monitored successfully every cycle (HTTP 200; warm ~35-215 ms, Render cold starts up to ~42 s tolerated by the 50 s timeout and threshold 2).
 - Public snapshot accessible at `https://raw.githubusercontent.com/RoXaish/API-Sentinel/data/sentinel.db` (HTTP 200, valid SQLite).
+- Discord: `DISCORD_WEBHOOK_URL` stored as a GitHub Actions secret (2026-12-12T08:58:35Z). Outbox is empty (0 incidents), so live delivery has not been exercised.
+- Streamlit Community Cloud: app deployed in remote mode at `https://api-sentinel-b6pcjrajperkemavzta9fe.streamlit.app/`.
+- Public dashboard verified anonymously 2026-12-13: HTTP 200, `REMOTE · READ-ONLY`, no authentication prompt, genuine snapshot data.
+- All three views verified (Overview, Service Details, Incident History) plus controls: service selector, incident status filter, 24h/7d/30d ranges, Refresh Data, and View Service Details jump.
+- Mobile responsive at 390x844: navigation visible, service details reachable, zero horizontal overflow.
+- Production screenshots captured in `docs/screenshots/production/` (8 files, desktop and mobile).
 
-### Remaining
-- Discord webhook creation, `DISCORD_WEBHOOK_URL` secret, and live alert verification.
-- Streamlit Community Cloud deployment, public dashboard verification with genuine data, and production screenshots.
+### Phase 07 verification matrix
 
-**Deployment status: PARTIALLY DEPLOYED.** Monitoring infrastructure is live; dashboard and alerting remain. See `docs/DEPLOYMENT.md` Section 14.
+| Area | Verified result |
+| :-- | :-- |
+| Anonymous dashboard access | PASS — HTTP 200, no auth |
+| Remote read-only mode | PASS — `REMOTE · READ-ONLY` badge |
+| Genuine monitoring data | PASS — 3 services, 15/15 checks, 5 runs |
+| Scheduled trigger | PASS — run 49049241898 (schedule) |
+| History accumulation | PASS — 5 runs, monotonic data-branch commits |
+| Overview view | PASS |
+| Service Details view | PASS |
+| Incident History view | PASS — explicit empty state, 0 incidents |
+| Interactive controls | PASS — selector, filter, ranges, refresh, jump |
+| Mobile responsiveness | PASS — 390x844, 0 px overflow |
+
+### Known limitations (unchanged)
+- GitHub may delay or drop scheduled runs for new/low-traffic repositories; trigger `monitor.yml` manually if expected runs are missing.
+- Streamlit Community Cloud sleeps after 12 hours of inactivity; the first visit wakes it (~30 s).
+- Render free-tier cold starts produce high latency samples (up to ~42 s), tolerated by configuration.
+- Discord alert delivery remains unexercised until an incident or an authorized test occurs.
+
+**Deployment status: DEPLOYED. Phase 07 complete.** Next: Phase 08 — final README and LinkedIn publication (await approval).
+
+See `docs/DEPLOYMENT.md` for the full operational guide.

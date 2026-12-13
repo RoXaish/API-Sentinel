@@ -1,22 +1,25 @@
 # API Sentinel — Deployment Guide
 
-This document describes the free-tier production architecture, exact setup steps, and operational procedures. It reflects the verified state of the deployment on 2026-12-12.
+This document describes the free-tier production architecture, exact setup steps, and operational procedures. It reflects the verified state of the deployment on 2026-12-13.
 
-> **Current status: PARTIALLY DEPLOYED.** The public repository, CI, and scheduled monitoring pipeline are live and verified. Discord alerting and the Streamlit dashboard are still pending. See [Verified deployment results](#verified-deployment-results) and [Remaining manual steps](#remaining-manual-steps).
+> **Current status: DEPLOYED — Phase 07 complete.** The public repository, CI, scheduled monitoring pipeline, Discord secret, and the public Streamlit dashboard are live and verified. See [Verified deployment results](#verified-deployment-results) and [Phase 07 completion](#14-phase-07-completion).
 
-## Verified deployment results (2026-12-12)
+## Verified deployment results (2026-12-13)
 
 | Component | Verified result |
 | :-- | :-- |
 | Public repository | <https://github.com/RoXaish/API-Sentinel> — public, default branch `main` |
 | Public snapshot | <https://raw.githubusercontent.com/RoXaish/API-Sentinel/data/sentinel.db> — HTTP 200, 80 KiB, `integrity_check` ok |
-| CI workflow | [Run 48953838072](https://github.com/RoXaish/API-Sentinel/actions/runs/48953838072) — success, 82 tests, coverage artifact uploaded |
-| Monitoring runs | [48953952991](https://github.com/RoXaish/API-Sentinel/actions/runs/48953952991) and [48954108608](https://github.com/RoXaish/API-Sentinel/actions/runs/48954108608) — both success |
-| Data branch history | `33e7994` -> `13aaf92` -> `0043a14`; fast-forward updates only, no rewrite |
-| Published database | 3 runs, 9 checks, 3 endpoint states, 0 incidents at 2026-12-12T08:47:40Z |
-| VelleLog monitoring | HTTP 200 on both cycles (32.3 s Render cold start, then 215 ms warm); direct `/health` 200 in 0.53 s |
-| Discord alerts | Not configured |
-| Streamlit dashboard | Not deployed |
+| CI workflow | [Run 48953838072](https://github.com/RoXaish/API-Sentinel/actions/runs/48953838072) — success, 82 tests, coverage artifact uploaded; follow-up pushes [48954294182](https://github.com/RoXaish/API-Sentinel/actions/runs/48954294182) and [48956111089](https://github.com/RoXaish/API-Sentinel/actions/runs/48956111089) also succeeded |
+| Monitoring runs | Dispatch [48953952991](https://github.com/RoXaish/API-Sentinel/actions/runs/48953952991), dispatch [48954108608](https://github.com/RoXaish/API-Sentinel/actions/runs/48954108608), **scheduled** [49049241898](https://github.com/RoXaish/API-Sentinel/actions/runs/49049241898), dispatch [49078219893](https://github.com/RoXaish/API-Sentinel/actions/runs/49078219893) — all success |
+| Data branch history | `33e7994` -> `13aaf92` -> `0043a14` -> `432465e` -> `448788b`; fast-forward updates only, no rewrite |
+| Published database | 5 runs, 15 checks, 3 endpoint states, 0 incidents, `integrity_check` ok at 2026-12-13T06:46:18Z |
+| Scheduled monitoring | Cron trigger verified by scheduled run 49049241898 at 2026-12-13T01:05:58Z. GitHub throttled repeats during the repository's first day, so a manual dispatch (49078219893) was used to confirm continued accumulation. |
+| VelleLog monitoring | HTTP 200 every cycle; warm latency ~35-215 ms, Render free-tier cold starts up to ~42 s, tolerated by the 50 s timeout and failure threshold 2 |
+| Discord alerts | `DISCORD_WEBHOOK_URL` secret set 2026-12-12T08:58:35Z. The notification outbox is empty (0 incidents), so no live delivery has been exercised. |
+| Streamlit dashboard | <https://api-sentinel-b6pcjrajperkemavzta9fe.streamlit.app/> — public, anonymous HTTP 200, `REMOTE · READ-ONLY`, all three views verified |
+
+Production screenshots for all views and both breakpoints are stored in `docs/screenshots/production/` (8 files, captured 2026-12-13 against live remote data).
 
 ## 1. Architecture
 
@@ -208,7 +211,7 @@ API_SENTINEL_SNAPSHOT_URL = "https://raw.githubusercontent.com/RoXaish/API-Senti
 API_SENTINEL_REPO_URL = "https://github.com/RoXaish/API-Sentinel"
 ```
 
-8. Deploy. The public URL is assigned by Streamlit (typically `https://<app-name>.streamlit.app`); verify it after deployment.
+8. Deploy. The assigned public URL is <https://api-sentinel-b6pcjrajperkemavzta9fe.streamlit.app/>. Verified 2026-12-13: anonymous HTTP 200, `REMOTE · READ-ONLY`, all three views and the mobile layout working against live data.
 
 The app:
 - Bootstraps `C:\...`-independent paths at runtime and works from a plain `pip install -r requirements.txt` environment (no editable install required).
@@ -239,6 +242,7 @@ No other secrets are required.
 ## 9. Monitoring schedule and freshness
 
 - Schedule: minute 7 and 37 of every hour (UTC).
+- Verified 2026-12-13: the scheduled trigger fired successfully (run 49049241898). GitHub may delay or drop scheduled runs on new or low-traffic repositories; trigger `monitor.yml` manually if expected runs are missing. The workflow remains active.
 - Stale threshold: 75 minutes. A delayed or dropped schedule can show the stale banner; this is not endpoint downtime.
 - Gaps in charts/heatmaps indicate missing monitoring intervals, not outages.
 - GitHub disables scheduled workflows in public repositories after 60 days without repository activity. If notifications stop, check **Actions** and re-enable; a commit or manual dispatch restores activity.
@@ -293,25 +297,29 @@ Actions -> Monitor -> **Enable workflow**, then run it manually once. Keep occas
 
 ## 13. Operational checklist
 
-- [ ] GitHub repository exists and is public.
-- [ ] `main` and `data` branches are pushed.
-- [ ] CI passes on `main`.
-- [ ] `monitor.yml` runs manually and publishes a valid snapshot.
-- [ ] Two consecutive runs accumulate history without shrinking it.
-- [ ] `DISCORD_WEBHOOK_URL` secret is set (if alerts are desired).
+- [x] GitHub repository exists and is public.
+- [x] `main` and `data` branches are pushed.
+- [x] CI passes on `main`.
+- [x] `monitor.yml` runs manually and publishes a valid snapshot.
+- [x] Multiple consecutive runs accumulate history without shrinking it (5 runs, 15 checks).
+- [x] `DISCORD_WEBHOOK_URL` secret is set (if alerts are desired).
 - [ ] A controlled notification test is performed only with explicit authorization.
-- [ ] Streamlit app is deployed with remote-mode secrets.
-- [ ] Public URL loads, all three views work, mobile layout is intact.
-- [ ] Dashboard shows real monitoring data and accurate freshness.
-- [ ] No secrets, tracebacks, or synthetic data are exposed.
+- [x] Streamlit app is deployed with remote-mode secrets.
+- [x] Public URL loads, all three views work, mobile layout is intact.
+- [x] Dashboard shows real monitoring data and accurate freshness.
+- [x] No secrets, tracebacks, or synthetic data are exposed.
 
-## 14. Remaining manual steps
+## 14. Phase 07 completion
 
-Completed during Phase 07: GitHub authentication as `RoXaish`, public repository creation, `main`/`data` pushes, CI verification, two monitoring cycles, and live VelleLog verification.
+Completed during Phase 07:
+- GitHub authentication as `RoXaish`; public repository creation; `main`/`data` pushes; CI verification.
+- Monitoring cycles: two dispatches and one scheduled run, plus a later dispatch to confirm continued accumulation.
+- Live VelleLog verification (HTTP 200; cold-start tolerant).
+- `DISCORD_WEBHOOK_URL` secret stored as a GitHub Actions secret.
+- Streamlit Community Cloud app deployed in remote mode with read-only access.
+- Public dashboard verified anonymously: HTTP 200, `REMOTE · READ-ONLY`, all three views, interactive controls, and the mobile layout.
+- Production screenshots captured for desktop and mobile breakpoints.
 
-Remaining:
-1. Create the Discord webhook and set `DISCORD_WEBHOOK_URL` (Section 6). Do not paste the URL into chat.
-2. Create the Streamlit Community Cloud app with the remote-mode secrets in Section 7.
-3. Verify the public dashboard with genuine monitoring data and capture production screenshots (Sections 7 and 13).
+Optional follow-up (requires explicit authorization): perform a controlled Discord alert test after an incident or via a synthetic outbox event. No incidents have occurred to date, so alert delivery has not been exercised.
 
-Until the dashboard is live, the deployment status is **PARTIALLY DEPLOYED**.
+**Deployment status: DEPLOYED. Phase 07 complete.**
